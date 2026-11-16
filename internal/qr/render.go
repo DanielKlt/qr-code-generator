@@ -67,6 +67,8 @@ func layout(r resolved, bits [][]bool) (*canvas, error) {
 		}
 		labelBg = &path{}
 		labelBg.roundRect(0, 0, w, h, s*0.06, false)
+		// Cut the code area out of the frame, so a transparent background stays transparent.
+		labelBg.roundRect(ox, oy, s, s, s*0.035, true)
 		bgPlate.roundRect(ox, oy, s, s, s*0.035, false)
 		label, err = fittedText(r.Label, w*0.07, ty, w*0.86, banner+pad, banner*0.6)
 	case FrameBubble:
@@ -87,10 +89,10 @@ func layout(r resolved, bits [][]bool) (*canvas, error) {
 		return nil, err
 	}
 	c.w, c.h = int(math.Ceil(w)), int(math.Ceil(h))
+	c.fill(r.bg, bgPlate)
 	if labelBg != nil {
 		c.fill(r.frame, labelBg)
 	}
-	c.fill(r.bg, bgPlate)
 	if label != nil && r.Frame != FrameBadge {
 		c.fill(r.text, label)
 	}
