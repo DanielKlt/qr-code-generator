@@ -57,7 +57,7 @@ jobs:
       - name: Get an app token for this repository
         if: steps.meta.outputs.update-type != 'version-update:semver-major'
         id: app-token
-        uses: actions/create-github-app-token@v2
+        uses: actions/create-github-app-token@v3
         with:
           app-id: ${{ vars.GITOPS_APP_ID }}
           private-key: ${{ secrets.GITOPS_APP_PRIVATE_KEY }}
