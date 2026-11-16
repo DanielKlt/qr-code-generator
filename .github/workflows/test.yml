@@ -1,0 +1,71 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches-ignore: [main] # main is tested by the release workflow
+
+permissions: {}
+
+jobs:
+  test:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@4b73464bb391d4059bd26b0524d20df3927bd417 # v6.3.0
+        with:
+          go-version-file: go.mod
+      - run: make test
+      - run: make build-installer
+
+  # Builds the image and deploys the rendered manifests to kind, so Docker base image
+  # and Go updates are only merged when the container really serves QR codes.
+  e2e:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: helm/kind-action@v1
+        with:
+          cluster_name: qr-e2e
+      - run: make test-e2e
+
+  # Merges Dependabot PRs for minor and patch updates once test and e2e have passed;
+  # majors stay open for review. The merge to main triggers the release workflow.
+  # It uses a GitHub App token, not GITHUB_TOKEN: pushes by GITHUB_TOKEN start no
+  # workflows, so the release would never run (setup: README "Dependency updates").
+  dependabot-merge:
+    needs: [test, e2e]
+    if: github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]'
+    permissions:
+      contents: read
+      pull-requests: read
+    runs-on: ubuntu-latest
+    steps:
+      - id: meta
+        uses: dependabot/fetch-metadata@v2
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Get an app token for this repository
+        if: steps.meta.outputs.update-type != 'version-update:semver-major'
+        id: app-token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ vars.GITOPS_APP_ID }}
+          private-key: ${{ secrets.GITOPS_APP_PRIVATE_KEY }}
+
+      - name: Merge
+        if: steps.meta.outputs.update-type != 'version-update:semver-major'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          PR: ${{ github.event.pull_request.html_url }}
+          SHA: ${{ github.event.pull_request.head.sha }} # only the commit that was tested
+        run: gh pr merge --squash --delete-branch --match-head-commit "$SHA" "$PR"
