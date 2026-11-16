@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>QR Code Generator</title>
   <link rel="stylesheet" href="/style.css">
   <link rel="icon" href="data:,">
@@ -66,18 +66,18 @@
             <label for="level">Error correction</label>
             <select id="level" name="level"></select>
           </div>
-          <div>
+          <div class="full">
             <label for="logo">Logo (PNG/JPEG, max 2 MB)</label>
             <input type="file" id="logo" name="logo" accept="image/png,image/jpeg,image/gif">
           </div>
-          <div class="check">
+          <div class="check full">
             <label><input type="checkbox" id="transparent"> Transparent background</label>
           </div>
         </section>
       </details>
     </form>
 
-    <aside>
+    <aside id="previewCard">
       <div class="preview">
         <img id="preview" alt="QR code preview">
         <p id="error" role="alert" hidden></p>
@@ -89,6 +89,13 @@
       </div>
     </aside>
   </main>
+
+  <!-- Phones: live thumbnail and downloads stay reachable while editing further down -->
+  <nav id="mobileBar" class="mobilebar" aria-label="Quick actions" hidden>
+    <button type="button" id="thumbBtn" class="thumb" aria-label="Back to preview"><img id="thumb" alt=""></button>
+    <button type="button" id="dlPngBar">PNG</button>
+    <button type="button" id="dlSvgBar" class="secondary">SVG</button>
+  </nav>
   <script src="/app.js"></script>
 </body>
 </html>

@@ -46,6 +46,7 @@ async function refresh() {
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     previewUrl = URL.createObjectURL(blob);
     $("preview").src = previewUrl;
+    $("thumb").src = previewUrl;
     $("preview").hidden = false;
     $("error").hidden = true;
   } catch (e) {
@@ -112,6 +113,20 @@ form.addEventListener("input", (e) => {
 form.addEventListener("submit", (e) => e.preventDefault());
 $("dlPng").addEventListener("click", () => download("png"));
 $("dlSvg").addEventListener("click", () => download("svg"));
+$("dlPngBar").addEventListener("click", () => download("png"));
+$("dlSvgBar").addEventListener("click", () => download("svg"));
+$("thumbBtn").addEventListener("click", () => $("previewCard").scrollIntoView({ behavior: "smooth" }));
+
+// Phones: once the preview has scrolled away, show the bottom bar with a live thumbnail
+// (the bar is only displayed by the phone media query).
+if ("IntersectionObserver" in window) {
+  new IntersectionObserver(([entry]) => {
+    const show = !entry.isIntersecting;
+    $("mobileBar").hidden = !show;
+    document.body.classList.toggle("has-bar", show);
+  }, { threshold: 0.15 }).observe($("previewCard"));
+}
+
 $("copyLink").addEventListener("click", async () => {
   const link = apiLink("png");
   try {
