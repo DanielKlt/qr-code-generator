@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QR Code Generator</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <header>
+    <h1>QR Code Generator</h1>
+    <p>Add a call to action like <em>Scan me</em> or <em>Watch me</em>, pick colours, download PNG or SVG.</p>
+  </header>
+
+  <main>
+    <form id="form" autocomplete="off">
+      <section>
+        <label for="data">Content</label>
+        <textarea id="data" name="data" rows="3" maxlength="2048" required>https://example.com</textarea>
+      </section>
+
+      <section>
+        <span class="label">Overlay</span>
+        <div id="presets" class="chips" role="radiogroup" aria-label="Overlay preset"></div>
+      </section>
+
+      <section class="grid">
+        <div>
+          <label for="label">Label</label>
+          <input id="label" name="label" maxlength="32" placeholder="from overlay">
+        </div>
+        <div>
+          <label for="frame">Frame</label>
+          <select id="frame" name="frame"></select>
+        </div>
+        <div>
+          <label for="icon">Centre icon</label>
+          <select id="icon" name="icon"></select>
+        </div>
+        <div>
+          <label for="style">Modules</label>
+          <select id="style" name="style"></select>
+        </div>
+      </section>
+
+      <section class="grid colours">
+        <div><label for="fg">Code</label><input type="color" id="fg" name="fg" value="#111111"></div>
+        <div><label for="bg">Background</label><input type="color" id="bg" name="bg" value="#ffffff"></div>
+        <div><label for="frame_color">Frame</label><input type="color" id="frame_color" name="frame_color" value="#111111"></div>
+        <div><label for="text_color">Label text</label><input type="color" id="text_color" name="text_color" value="#ffffff"></div>
+      </section>
+
+      <details>
+        <summary>More options</summary>
+        <section class="grid">
+          <div>
+            <label for="size">Size <output id="sizeOut">512</output> px</label>
+            <input type="range" id="size" name="size" min="128" max="2048" step="32" value="512">
+          </div>
+          <div>
+            <label for="margin">Quiet zone <output id="marginOut">4</output></label>
+            <input type="range" id="margin" name="margin" min="0" max="16" value="4">
+          </div>
+          <div>
+            <label for="level">Error correction</label>
+            <select id="level" name="level"></select>
+          </div>
+          <div>
+            <label for="logo">Logo (PNG/JPEG, max 2 MB)</label>
+            <input type="file" id="logo" name="logo" accept="image/png,image/jpeg,image/gif">
+          </div>
+          <div class="check">
+            <label><input type="checkbox" id="transparent"> Transparent background</label>
+          </div>
+        </section>
+      </details>
+    </form>
+
+    <aside>
+      <div class="preview">
+        <img id="preview" alt="QR code preview">
+        <p id="error" role="alert" hidden></p>
+      </div>
+      <div class="actions">
+        <button type="button" id="dlPng">Download PNG</button>
+        <button type="button" id="dlSvg" class="secondary">Download SVG</button>
+        <button type="button" id="copyLink" class="secondary">Copy API link</button>
+      </div>
+    </aside>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>

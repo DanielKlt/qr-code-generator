@@ -1,0 +1,14 @@
+# Rendered by `make build-installer` into dist/install.yaml, which the release workflow
+# commits to DanielKlt/home-automation under clusters/server-01/qr-code-generator/.
+# Stateless, no Secrets or ConfigMaps needed.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: home-system
+labels:
+  - pairs:
+      app.kubernetes.io/name: qr-code-generator
+      app.kubernetes.io/part-of: home-automation
+    includeSelectors: false
+resources:
+  - deployment.yaml
+  - service.yaml
