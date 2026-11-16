@@ -60,13 +60,16 @@ func TestRenderedCodesScan(t *testing.T) {
 		Options{Overlay: "watch-me", FG: "#b91c1c", BG: "#fff7ed", FrameColor: "#7f1d1d", TextColor: "#fde68a"},
 		Options{Overlay: "scan-me", BG: "transparent"},
 		Options{Overlay: "watch-me", Size: MinSize, Margin: intp(1)},
-		Options{Label: "A much longer label that must shrink", Frame: FrameBubble},
+		Options{Label: "PLEASE SCAN THIS CODE RIGHT NOW", Frame: FrameBubble},
 		Options{Overlay: "wifi", Logo: testLogo()},
 	)
 	for _, o := range cases {
 		name := fmt.Sprintf("%s/%s/%s/%s/%s", o.Overlay, o.Frame, o.Style, o.Icon, o.BG)
 		t.Run(name, func(t *testing.T) {
 			o.Content = url
+			if o.Size == 0 {
+				o.Size = 300 // keeps the decoder fast
+			}
 			res, err := Render(o)
 			if err != nil {
 				t.Fatal(err)
@@ -97,6 +100,50 @@ func TestFramesGrowCanvas(t *testing.T) {
 		img, err := png.DecodeConfig(bytes.NewReader(res.Data))
 		if err != nil || img.Width != res.Width || img.Height != res.Height {
 			t.Errorf("%s: PNG is %dx%d (%v), result says %dx%d", f, img.Width, img.Height, err, res.Width, res.Height)
+		}
+	}
+}
+
+// The label must be visible: frame pixels in frame colour, label pixels in text colour,
+// and with a transparent background the code area must really be transparent.
+func TestLabelIsVisible(t *testing.T) {
+	frame := color.NRGBA{0x12, 0x34, 0x56, 0xff}
+	text := color.NRGBA{0xff, 0xee, 0x00, 0xff}
+	for _, f := range []string{FrameBottom, FrameTop, FrameBubble, FrameBadge} {
+		for _, bg := range []string{"#ffffff", "transparent"} {
+			t.Run(f+"/"+bg, func(t *testing.T) {
+				res, err := Render(Options{Content: url, Size: 300, Label: "SCAN ME", Frame: f,
+					BG: bg, FrameColor: "#123456", TextColor: "#ffee00"})
+				if err != nil {
+					t.Fatal(err)
+				}
+				img, err := png.Decode(bytes.NewReader(res.Data))
+				if err != nil {
+					t.Fatal(err)
+				}
+				var nFrame, nText, nClear int
+				b := img.Bounds()
+				for y := b.Min.Y; y < b.Max.Y; y++ {
+					for x := b.Min.X; x < b.Max.X; x++ {
+						c := color.NRGBAModel.Convert(img.At(x, y)).(color.NRGBA)
+						switch {
+						case c == frame:
+							nFrame++
+						case c == text:
+							nText++
+						case c.A == 0:
+							nClear++
+						}
+					}
+				}
+				total := b.Dx() * b.Dy()
+				if nFrame < total/100 || nText < total/500 {
+					t.Errorf("frame px %d, text px %d of %d: label not visible", nFrame, nText, total)
+				}
+				if bg == "transparent" && nClear < total/5 {
+					t.Errorf("only %d of %d px transparent", nClear, total)
+				}
+			})
 		}
 	}
 }
@@ -189,22 +236,22 @@ func TestNormalize(t *testing.T) {
 func TestValidation(t *testing.T) {
 	long := strings.Repeat("a", MaxContentLen+1)
 	for name, o := range map[string]Options{
-		"empty":         {},
-		"too long":      {Content: long},
-		"small":         {Content: "x", Size: 10},
-		"big":           {Content: "x", Size: MaxSize + 1},
-		"margin":        {Content: "x", Margin: intp(-1)},
-		"format":        {Content: "x", Format: "gif"},
-		"overlay":       {Content: "x", Overlay: "nope"},
-		"frame":         {Content: "x", Label: "a", Frame: "nope"},
-		"icon":          {Content: "x", Icon: "nope"},
-		"logo icon":     {Content: "x", Icon: IconLogo},
-		"style":         {Content: "x", Style: "nope"},
-		"level":         {Content: "x", Level: "X"},
-		"colour":        {Content: "x", FG: "red"},
-		"bg colour":     {Content: "x", BG: "#12345"},
-		"low contrast":  {Content: "x", FG: "#777777", BG: "#888888"},
-		"label":         {Content: "x", Label: strings.Repeat("a", MaxLabelLen+1)},
+		"empty":          {},
+		"too long":       {Content: long},
+		"small":          {Content: "x", Size: 10},
+		"big":            {Content: "x", Size: MaxSize + 1},
+		"margin":         {Content: "x", Margin: intp(-1)},
+		"format":         {Content: "x", Format: "gif"},
+		"overlay":        {Content: "x", Overlay: "nope"},
+		"frame":          {Content: "x", Label: "a", Frame: "nope"},
+		"icon":           {Content: "x", Icon: "nope"},
+		"logo icon":      {Content: "x", Icon: IconLogo},
+		"style":          {Content: "x", Style: "nope"},
+		"level":          {Content: "x", Level: "X"},
+		"colour":         {Content: "x", FG: "red"},
+		"bg colour":      {Content: "x", BG: "#12345"},
+		"low contrast":   {Content: "x", FG: "#777777", BG: "#888888"},
+		"label":          {Content: "x", Label: strings.Repeat("a", MaxLabelLen+1)},
 		"too much for H": {Content: strings.Repeat("ä", 1000), Icon: IconPlay},
 	} {
 		t.Run(name, func(t *testing.T) {
