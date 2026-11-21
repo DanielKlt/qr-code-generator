@@ -37,25 +37,17 @@ jobs:
           cluster_name: qr-e2e
       - run: make test-e2e
 
-  # Merges Dependabot PRs for minor and patch updates once test and e2e have passed;
-  # majors stay open for review. The merge to main triggers the release workflow.
+  # Merges every Dependabot PR (majors included) once test and e2e have passed.
+  # The merge to main triggers the release workflow.
   # It uses a GitHub App token, not GITHUB_TOKEN: pushes by GITHUB_TOKEN start no
   # workflows, so the release would never run (setup: README "Dependency updates").
   dependabot-merge:
     needs: [test, e2e]
     if: github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]'
-    permissions:
-      contents: read
-      pull-requests: read
+    permissions: {}
     runs-on: ubuntu-latest
     steps:
-      - id: meta
-        uses: dependabot/fetch-metadata@v2
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-
       - name: Get an app token for this repository
-        if: steps.meta.outputs.update-type != 'version-update:semver-major'
         id: app-token
         uses: actions/create-github-app-token@v3
         with:
@@ -63,7 +55,6 @@ jobs:
           private-key: ${{ secrets.GITOPS_APP_PRIVATE_KEY }}
 
       - name: Merge
-        if: steps.meta.outputs.update-type != 'version-update:semver-major'
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           PR: ${{ github.event.pull_request.html_url }}

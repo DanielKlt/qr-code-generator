@@ -1,18 +1,17 @@
-# Weekly dependency updates. Minor and patch updates are merged automatically by the
-# dependabot-merge job in .github/workflows/test.yml once test and e2e pass; major
-# updates stay open for review. See README "Dependency updates".
+# Daily (Mon-Fri) dependency updates. All updates, majors included, are merged automatically
+# by the dependabot-merge job in .github/workflows/test.yml once test and e2e pass.
+# See README "Dependency updates".
 version: 2
 updates:
   - package-ecosystem: gomod
     directory: /
     schedule:
-      interval: weekly
-      day: monday
+      interval: daily
       time: "06:00"
       timezone: Europe/Berlin
     open-pull-requests-limit: 10
     groups:
-      # Everything in one PR per week, majors excluded (they get their own PR).
+      # Everything in one PR; majors get their own PR, so a breaking one fails alone.
       go-minor-patch:
         update-types: [minor, patch]
     commit-message:
@@ -21,8 +20,7 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
-      day: monday
+      interval: daily
       time: "06:00"
       timezone: Europe/Berlin
     groups:
@@ -34,8 +32,7 @@ updates:
   - package-ecosystem: docker
     directory: /
     schedule:
-      interval: weekly
-      day: monday
+      interval: daily
       time: "06:00"
       timezone: Europe/Berlin
     commit-message:

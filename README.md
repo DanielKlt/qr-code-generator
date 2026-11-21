@@ -98,10 +98,11 @@ One-time setup:
 
 ## Dependency updates
 
-Dependabot (`.github/dependabot.yml`) opens PRs every Monday for Go modules (minor/patch grouped),
-GitHub Actions and the Docker base images. The `dependabot-merge` job in `.github/workflows/test.yml`
-squash-merges minor and patch updates once `test` and `e2e` have passed on exactly that commit; majors
-stay open for review. The merge triggers the release workflow, so updates are deployed automatically.
+Dependabot (`.github/dependabot.yml`) opens PRs every weekday (Mon-Fri, 06:00) for Go modules
+(minor/patch grouped), GitHub Actions and the Docker base images. The `dependabot-merge` job in
+`.github/workflows/test.yml` squash-merges every update, majors included, once `test` and `e2e` have
+passed on exactly that commit. The merge triggers the release workflow, so updates are deployed
+automatically.
 
 The merge uses the release workflow's GitHub App (a push with `GITHUB_TOKEN` would not start the
 release): install the app on this repo too with *Contents* and *Pull requests: read & write*.
