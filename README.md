@@ -90,7 +90,7 @@ the existing `ghcr-pull` image pull Secret.
 
 One-time setup:
 
-- **GitOps access:** `hack/set-gitops-credentials.sh` copies the GitHub App credentials Flux uses into
+- **GitOps access:** `~/workspace/snippets/set-gitops-credentials.sh` copies the GitHub App credentials Flux uses into
   this repo's Actions and Dependabot settings (`GITOPS_APP_ID` variable, `GITOPS_APP_PRIVATE_KEY`
   secret). The app needs *Contents: read & write* on `home-automation` and must be installed on it.
 - **Image pulls:** uses the existing `ghcr-pull` Secret in `home-system`. The token in it must be able to
@@ -105,8 +105,10 @@ passed on exactly that commit. The merge triggers the release workflow, so updat
 automatically.
 
 The merge uses the release workflow's GitHub App (a push with `GITHUB_TOKEN` would not start the
-release): install the app on this repo too with *Contents* and *Pull requests: read & write*.
-`hack/set-gitops-credentials.sh` also stores the key as a Dependabot secret, because workflows started
+release): install the app on this repo too with *Contents*, *Pull requests* and *Workflows: read &
+write*. Without *Workflows*, GitHub refuses to merge GitHub Actions updates, since they change files in
+`.github/workflows/`.
+`~/workspace/snippets/set-gitops-credentials.sh` also stores the key as a Dependabot secret, because workflows started
 by Dependabot only see Dependabot secrets.
 
 ## Tests

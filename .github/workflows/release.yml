@@ -7,7 +7,7 @@
 # Required setup (see README "Release pipeline"):
 #   - repository variable GITOPS_APP_ID and secret GITOPS_APP_PRIVATE_KEY of a GitHub App
 #     installed on the GitOps repo with "Contents: read & write"
-#     (hack/set-gitops-credentials.sh copies Flux's app credentials)
+#     (~/workspace/snippets/set-gitops-credentials.sh copies Flux's app credentials)
 name: Release
 
 on:
